@@ -258,6 +258,7 @@ function renderDashboard(){
   $('flowOpening').textContent=fmtMoney(t.opening);
   $('flowIncome').textContent=fmtMoney(t.income);
   $('flowOut').textContent=fmtMoney(t.outflow);
+  // Mostrar únicamente el mes: nunca incluir el número de versión en esta tarjeta.
   $('monthLabel').textContent=monthText(selectedMonth);
   $('savingBar').style.width=(t.income?Math.min(100,t.saving/t.income*100):0)+'%';
   const recent=[...t.list].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).slice(0,6);
@@ -681,7 +682,7 @@ if('serviceWorker'in navigator&&isNativeCapacitor){
   navigator.serviceWorker.getRegistrations().then(registrations=>Promise.all(registrations.map(registration=>registration.unregister()))).catch(error=>console.warn('No se pudieron limpiar Service Workers antiguos:',error));
   if('caches'in window)caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('mi-finanzas-')).map(key=>caches.delete(key)))).catch(()=>{});
 }else if('serviceWorker'in navigator&&location.protocol==='https:'&&location.hostname!=='localhost'){
-  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(error=>console.warn('Service worker no disponible',error)));
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(registration=>registration.update()).catch(error=>console.warn('Service worker no disponible',error)));
 }
 
 

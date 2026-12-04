@@ -5,6 +5,19 @@ const BUDGETS_KEY = 'mi_finanzas_presupuestos_v2';
 const SETTINGS_KEY = 'mi_finanzas_ajustes_v2';
 const APP_VERSION = '1.6.11';
 const $ = (id) => document.getElementById(id);
+
+// Estado explícito del formulario principal: evita que CSS o el navegador
+// restauren el modal visible al cargar una página o reanudar una PWA.
+function setMovementModalVisible(visible) {
+  const modal = $('modal');
+  if (!modal) return;
+  modal.classList.toggle('hidden', !visible);
+  if (visible) modal.removeAttribute('hidden');
+  else modal.setAttribute('hidden', '');
+  modal.setAttribute('aria-hidden', visible ? 'false' : 'true');
+}
+// El script se carga al final del body, así que el modal ya existe aquí.
+setMovementModalVisible(false);
 const DEFAULT_CATEGORIES = ['Alimentación','Transporte','Vivienda','Servicios','Salud','Entretenimiento','Educación','Compras','Pago de deuda','Mascotas','Viajes','Otros'];
 let CATEGORIES = [...DEFAULT_CATEGORIES];
 const TYPE_LABELS = { income:'Ingreso', expense:'Gasto', saving:'Ahorro', debt:'Deuda' };
@@ -217,7 +230,7 @@ function applyPickedColor(){const color=currentPickerHex();$(pickerTarget).value
 function applyHarmonizedPalette(){const colors=pastelPaletteFromColor(currentPickerHex());previewCustomColors(colors);closeColorPicker();showToast('Paleta pastel armonizada creada. Pulsa «Aplicar colores» para guardarla.');}
 function bindColorPicker(){document.querySelectorAll('[data-color-target]').forEach(button=>button.addEventListener('click',()=>openColorPicker(button.dataset.colorTarget)));$('launchAccentPicker').addEventListener('click',()=>openColorPicker('colorAccent'));$('closeColorPicker').addEventListener('click',closeColorPicker);$('cancelColorPicker').addEventListener('click',closeColorPicker);$('applyColorPicker').addEventListener('click',applyPickedColor);$('applyHarmonizedPalette').addEventListener('click',applyHarmonizedPalette);$('colorPickerModal').addEventListener('click',event=>{if(event.target===$('colorPickerModal'))closeColorPicker();});$('colorWheel').addEventListener('pointerdown',event=>{event.preventDefault();$('colorWheel').setPointerCapture?.(event.pointerId);pickerPointer(event);});$('colorWheel').addEventListener('pointermove',event=>{if(event.buttons||event.pressure>0)pickerPointer(event);});$('pickerSaturation').addEventListener('input',event=>{pickerSaturation=Number(event.target.value);updatePickerVisual();});$('pickerLightness').addEventListener('input',event=>{pickerLightness=Number(event.target.value);updatePickerVisual();});$('pickerHexInput').addEventListener('change',event=>setPickerFromHex(event.target.value.trim()));$('pickerPastelSwatches').querySelectorAll('[data-picker-pastel]').forEach(button=>button.addEventListener('click',()=>setPickerFromHex(button.dataset.pickerPastel)));$('colorWheel').addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return;event.preventDefault();pickerHue=(pickerHue+(event.key==='ArrowRight'||event.key==='ArrowUp'?5:-5)+360)%360;updatePickerVisual();});}
 
-function editMovement(id){const m=movements.find(x=>x.id===id);if(!m)return;$('entryForm').reset();$('editingId').value=m.id;$('entryType').value=normalizeMovementType(m.type);$('entryTypeSelect').value=normalizeMovementType(m.type);$('formTitle').textContent='Editar movimiento';$('saveMovementBtn').textContent='Guardar cambios';$('debtNote').classList.toggle('hidden',m.type!=='debt');const options=[...new Set([...categoryOptionsForType(m.type),m.category||'Otros'])];$('category').innerHTML=options.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');$('description').value=m.description;$('value').value=formatMoneyInput(m.value);$('category').value=m.category||options[0];$('date').value=m.date;$('notes').value=m.notes||'';$('modal').classList.remove('hidden');}
+function editMovement(id){const m=movements.find(x=>x.id===id);if(!m)return;$('entryForm').reset();$('editingId').value=m.id;$('entryType').value=normalizeMovementType(m.type);$('entryTypeSelect').value=normalizeMovementType(m.type);$('formTitle').textContent='Editar movimiento';$('saveMovementBtn').textContent='Guardar cambios';$('debtNote').classList.toggle('hidden',m.type!=='debt');const options=[...new Set([...categoryOptionsForType(m.type),m.category||'Otros'])];$('category').innerHTML=options.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');$('description').value=m.description;$('value').value=formatMoneyInput(m.value);$('category').value=m.category||options[0];$('date').value=m.date;$('notes').value=m.notes||'';setMovementModalVisible(true);}
 
 function renderAll(){renderDashboard();renderBudget();renderHistory();}
 
@@ -226,7 +239,7 @@ function openForm(type){
   $('debtNote').classList.toggle('hidden',type!=='debt');
   const options=categoryOptionsForType(type);
   $('category').innerHTML=options.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
-  $('modal').classList.remove('hidden');if(window.matchMedia('(min-width:650px)').matches)setTimeout(()=>$('description').focus(),80);
+  setMovementModalVisible(true);if(window.matchMedia('(min-width:650px)').matches)setTimeout(()=>$('description').focus(),80);
 }
 function saveMovement(event){
   event.preventDefault();const type=normalizeMovementType($('entryTypeSelect').value);$('entryType').value=type;const editingId=$('editingId').value;const existing=editingId?movements.find(m=>m.id===editingId):null;
@@ -235,7 +248,7 @@ function saveMovement(event){
   const affectedBudgetKeys=new Set();if(existing&&existing.type==='expense')affectedBudgetKeys.add(`${monthFromDate(existing.date)}|${existing.category}`);if(item.type==='expense')affectedBudgetKeys.add(`${monthFromDate(item.date)}|${item.category}`);const beforeBudgetSpend={};for(const key of affectedBudgetKeys){const [month,category]=key.split('|');beforeBudgetSpend[key]=expenseByCategory(month,category);}
   if(existing){movements=movements.map(m=>m.id===editingId?item:m);}else movements.push(item);
   if(Number(settings.initialBalance)===0 && monthFromDate(item.date)<(settings.startMonth||monthFromDate(item.date))){settings.startMonth=monthFromDate(item.date);persistSettings();}
-  if(persistMovements()){$('modal').classList.add('hidden');$('editingId').value='';$('saveMovementBtn').textContent='Guardar movimiento';setSelectedMonth(monthFromDate(item.date));changeTab('home');checkBudgetThresholds(beforeBudgetSpend,affectedBudgetKeys);if(type==='debt'){const current=ledger(monthFromDate(item.date));showToast(`Deuda registrada: ${fmtMoney(item.value)} descontados. Nuevo saldo disponible: ${fmtMoney(current.closing)}.`,'success',6000);}else{showToast(existing?'Cambios del movimiento guardados.':'Movimiento registrado correctamente.');}}
+  if(persistMovements()){setMovementModalVisible(false);$('editingId').value='';$('saveMovementBtn').textContent='Guardar movimiento';setSelectedMonth(monthFromDate(item.date));changeTab('home');checkBudgetThresholds(beforeBudgetSpend,affectedBudgetKeys);if(type==='debt'){const current=ledger(monthFromDate(item.date));showToast(`Deuda registrada: ${fmtMoney(item.value)} descontados. Nuevo saldo disponible: ${fmtMoney(current.closing)}.`,'success',6000);}else{showToast(existing?'Cambios del movimiento guardados.':'Movimiento registrado correctamente.');}}
 }
 function checkBudgetThresholds(beforeSpend,keys){for(const key of keys){const [month,category]=key.split('|');const limit=Number(budgets[month]?.[category])||0;if(limit<=0)continue;const previous=Number(beforeSpend[key])||0;const current=expenseByCategory(month,category);const oldPct=previous/limit*100;const newPct=current/limit*100;if(newPct>=100&&oldPct<100){const body=`${category}: llevas ${fmtMoney(current)} de ${fmtMoney(limit)}. Has superado el límite de ${monthText(month)}.`;showToast(body,'error',6000);notifyDevice('Límite de presupuesto superado',body,Math.floor(Date.now()/1000));}else if(newPct>=80&&oldPct<80){const body=`${category}: llevas ${Math.round(newPct)}% del límite (${fmtMoney(current)} de ${fmtMoney(limit)}).`;showToast(body,'warning',6000);notifyDevice('Estás cerca de tu límite',body,Math.floor(Date.now()/1000));}}}
 
@@ -532,8 +545,8 @@ $('saveSettings').addEventListener('click',()=>{const start=$('startMonth').valu
 $('entryTypeSelect').addEventListener('change',()=>{const type=$('entryTypeSelect').value;$('entryType').value=type;$('debtNote').classList.toggle('hidden',type!=='debt');refreshExpenseCategories();});
 $('entryForm').addEventListener('submit',saveMovement);
 document.addEventListener('input',event=>{if(event.target.matches('[data-money-input]'))handleMoneyInput(event.target);});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!$('colorPickerModal').classList.contains('hidden'))closeColorPicker();});
-$('closeModal').addEventListener('click',()=>$('modal').classList.add('hidden'));
-$('modal').addEventListener('click',event=>{if(event.target===$('modal'))$('modal').classList.add('hidden');});
+$('closeModal').addEventListener('click',()=>setMovementModalVisible(false));
+$('modal').addEventListener('click',event=>{if(event.target===$('modal'))setMovementModalVisible(false);});
 ['exportPdfHeader','exportPdfHome','exportPdfHistory'].forEach(id=>$(id).addEventListener('click',openExportChooser));
 $('closeExportChooser').addEventListener('click',closeExportChooser);
 $('exportChooserModal').addEventListener('click',event=>{if(event.target===$('exportChooserModal'))closeExportChooser();});

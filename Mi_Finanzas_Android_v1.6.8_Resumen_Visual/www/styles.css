@@ -720,3 +720,13 @@ html,body{overscroll-behavior-y:none;}
 #modal.modal.hidden {
   display: none !important;
 }
+
+
+/* 1.6.11 final boot guard: the main modal is hidden by the HTML hidden attribute.
+   This selector is more specific than #modal { display:flex !important; }.
+   app.js removes the attribute only when the user opens a movement form. */
+#modal[hidden] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}

@@ -37,3 +37,5 @@ En Android, la copia se abre mediante el menú Compartir para guardarla en Archi
 Actualización de interfaz: la sección Copias de seguridad se muestra al principio de Ajustes. Se eliminó la etiqueta de versión del resumen Movimiento del mes. La versión 1.6.11 se conserva como metadato interno de los respaldos.
 
 Para actualizar: reemplaza la carpeta www en el proyecto Capacitor, conserva android y ejecuta npx cap sync android. Para Render, conserva la ruta existente y publica los cambios.
+
+Ajuste 1.6.11: el formulario usa el panel interno como contenedor de scroll al abrir el teclado. La sección Copias de seguridad está al final de Ajustes.

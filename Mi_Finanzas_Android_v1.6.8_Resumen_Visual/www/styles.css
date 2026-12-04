@@ -747,3 +747,45 @@ html,body{overscroll-behavior-y:none;}
 .backup-card .sectionhead{align-items:center;}
 .backup-card h2{font-size:16px;}
 .backup-card .backup-actions button{min-height:46px;}
+
+
+/* 1.6.11 hotfix: the movement dialog, not the overlay, owns vertical scrolling.
+   This keeps all fields and Save reachable while the mobile keyboard is open. */
+#modal:not(.hidden){
+  display:flex !important;
+  flex-direction:column;
+  justify-content:flex-end;
+  align-items:center;
+  position:fixed;
+  inset:0 0 var(--keyboard-inset,0px) 0;
+  height:auto;
+  overflow:hidden;
+  padding:8px 0 max(8px,env(safe-area-inset-bottom));
+  box-sizing:border-box;
+  touch-action:pan-y;
+}
+#modal:not(.hidden) .dialog{
+  flex:0 1 auto;
+  width:100%;
+  max-width:560px;
+  min-width:0;
+  min-height:0;
+  max-height:calc(var(--app-visual-height,100dvh) - 16px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+  touch-action:pan-y;
+  box-sizing:border-box;
+  margin:0 auto;
+  scroll-padding-block:16px 48px;
+}
+#modal:not(.hidden) .dialog form{display:block;min-height:0;touch-action:pan-y;}
+#modal:not(.hidden) .dialog label{scroll-margin-block:14px 48px;}
+#modal:not(.hidden) .dialog input:focus,
+#modal:not(.hidden) .dialog select:focus,
+#modal:not(.hidden) .dialog textarea:focus{scroll-margin-block:18px 54px;}
+@media(min-width:650px){
+  #modal:not(.hidden){justify-content:center;padding:16px;}
+  #modal:not(.hidden) .dialog{width:min(520px,95vw);max-height:calc(var(--app-visual-height,100dvh) - 32px);border-radius:25px;}
+}

@@ -710,14 +710,17 @@ if('serviceWorker'in navigator&&isNativeCapacitor){
     setTimeout(()=>{
       const modal=field.closest('#modal');
       if(!modal||!modal.isConnected)return;
+      const dialog=field.closest('.dialog');
+      if(!dialog)return;
       const fieldRect=field.getBoundingClientRect();
+      const dialogRect=dialog.getBoundingClientRect();
       const visibleHeight=window.visualViewport?.height||window.innerHeight;
-      const topLimit=12;
-      const bottomLimit=Math.min(modal.getBoundingClientRect().bottom,visibleHeight)-24;
+      const topLimit=Math.max(dialogRect.top,10)+8;
+      const bottomLimit=Math.min(dialogRect.bottom,visibleHeight)-28;
       if(fieldRect.bottom>bottomLimit){
-        modal.scrollBy({top:fieldRect.bottom-bottomLimit+24,behavior:'auto'});
+        dialog.scrollBy({top:fieldRect.bottom-bottomLimit+18,behavior:'auto'});
       }else if(fieldRect.top<topLimit){
-        modal.scrollBy({top:fieldRect.top-topLimit-12,behavior:'auto'});
+        dialog.scrollBy({top:fieldRect.top-topLimit-12,behavior:'auto'});
       }
     },260);
   });

@@ -13,7 +13,7 @@
   <link rel="icon" href="assets/app-icon-192.png" type="image/png">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   <title>Mi Finanzas</title>
-  <link rel="stylesheet" href="styles.css?v=1611-remove-month-version-20261204">
+  <link rel="stylesheet" href="styles.css?v=1611-scroll-dialog-backup-bottom">
 </head>
 <body>
 <header>
@@ -117,19 +117,7 @@
 
   <section id="settingsView" class="screen">
     <div class="sectionhead"><div><h2>Ajustes financieros</h2><small>Configura el punto de partida de tu control</small></div></div>
-    <p class="help-text settings-backup-intro">Guarda o recupera tus datos antes de cambiar de dispositivo.</p>
-    <section class="card section settings-card backup-card">
-      <div class="sectionhead"><div><h2>Copias de seguridad</h2><small>Cambia de dispositivo sin perder tu información</small></div><span class="backup-badge">JSON</span></div>
-      <p class="help-text">Guarda tus movimientos, presupuestos, categorías, saldo inicial y apariencia en un archivo que puedes transferir a otro teléfono.</p>
-      <div class="backup-actions">
-        <button class="primary" id="exportBackupBtn" type="button">↓ Exportar copia</button>
-        <button class="secondary" id="importBackupBtn" type="button">↑ Importar copia</button>
-      </div>
-      <input id="importBackupFile" class="backup-file-input" type="file" accept=".json,application/json" aria-label="Seleccionar copia de seguridad de Mi Finanzas">
-      <p class="hint">En el dispositivo anterior, exporta la copia y transfiere el archivo. En el nuevo, selecciónalo aquí. La importación reemplaza los datos locales actuales; primero guarda una copia de esos datos si ya tienes información en este dispositivo.</p>
-    </section>
-
-    <section class="card section settings-card">
+<section class="card section settings-card">
       <h2>Configuración financiera</h2>
       <label>Saldo inicial con el que empiezas a controlar tus finanzas
         <input type="text" id="initialBalance" data-money-input inputmode="numeric" autocomplete="off" placeholder="$0">
@@ -203,6 +191,18 @@
       <p class="help-text">Saldo final = saldo anterior + ingresos − gastos − ahorros separados − deudas registradas.</p>
       <p class="help-text">Las deudas registradas reducen el saldo disponible desde la fecha indicada y se arrastran a los meses siguientes. Si después registras el pago de esa misma deuda como gasto, también se descontará; evita registrar dos veces el mismo importe.</p>
       <div class="storage-status"><img class="storage-illustration" src="assets/illustrations/shield.webp" alt="" width="384" height="384" decoding="async" loading="lazy"><div><b>Guardado en este dispositivo</b><small>Los cambios se guardan automáticamente en este dispositivo. Usa Copias de seguridad para trasladar tus datos a otro equipo.</small></div></div>
+    </section>
+
+    <p class="help-text settings-backup-intro">Guarda o recupera tus datos antes de cambiar de dispositivo.</p>
+    <section class="card section settings-card backup-card">
+      <div class="sectionhead"><div><h2>Copias de seguridad</h2><small>Cambia de dispositivo sin perder tu información</small></div><span class="backup-badge">JSON</span></div>
+      <p class="help-text">Guarda tus movimientos, presupuestos, categorías, saldo inicial y apariencia en un archivo que puedes transferir a otro teléfono.</p>
+      <div class="backup-actions">
+        <button class="primary" id="exportBackupBtn" type="button">↓ Exportar copia</button>
+        <button class="secondary" id="importBackupBtn" type="button">↑ Importar copia</button>
+      </div>
+      <input id="importBackupFile" class="backup-file-input" type="file" accept=".json,application/json" aria-label="Seleccionar copia de seguridad de Mi Finanzas">
+      <p class="hint">En el dispositivo anterior, exporta la copia y transfiere el archivo. En el nuevo, selecciónalo aquí. La importación reemplaza los datos locales actuales; primero guarda una copia de esos datos si ya tienes información en este dispositivo.</p>
     </section>
   </section>
 </main>
@@ -295,6 +295,6 @@
     });
   }
 </script>
-<script src="app.js?v=1611-remove-month-version-20261204"></script>
+<script src="app.js?v=1611-scroll-dialog-backup-bottom"></script>
 </body>
 </html>

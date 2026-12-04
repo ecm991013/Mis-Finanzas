@@ -1,7 +1,0 @@
-MI FINANZAS 1.6.8 — PREPARACIÓN PARA SAFARI/PWA
-
-- Metadatos Apple para añadir a pantalla de inicio.
-- Icono apple-touch-icon de 180 × 180 generado desde el icono original del proyecto.
-- Service Worker con caché renovada e inclusión del icono de iOS.
-- Carga de módulos Capacitor restringida a entornos nativos; el navegador usa descarga web para PDF/Excel.
-- Sin cambios intencionales en la lógica financiera ni en las claves de almacenamiento local.

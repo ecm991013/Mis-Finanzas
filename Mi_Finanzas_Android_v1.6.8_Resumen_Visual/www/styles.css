@@ -739,3 +739,11 @@ html,body{overscroll-behavior-y:none;}
 .backup-actions button{width:100%;min-height:45px;white-space:normal;}
 .backup-file-input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;}
 @media(max-width:390px){.backup-actions{grid-template-columns:1fr;gap:8px;}}
+
+
+/* 1.6.11 — copias de seguridad visibles al entrar en Ajustes. */
+.settings-backup-intro{margin:0 2px 8px;color:var(--muted);font-size:12px;line-height:1.45;}
+.backup-card{display:block;position:relative;order:-1;border:1px solid color-mix(in srgb,var(--accent) 48%,var(--line));background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 8%,var(--panel)),var(--panel));}
+.backup-card .sectionhead{align-items:center;}
+.backup-card h2{font-size:16px;}
+.backup-card .backup-actions button{min-height:46px;}

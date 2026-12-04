@@ -33,3 +33,7 @@ En Ajustes > Copias de seguridad:
 La copia contiene movimientos, presupuestos por mes, saldo inicial, mes de inicio, categorías y ajustes de apariencia.
 La importación reemplaza los datos locales existentes; no los combina. Haz una copia de respaldo antes de restaurar sobre un dispositivo que ya tenga datos.
 En Android, la copia se abre mediante el menú Compartir para guardarla en Archivos/Drive; se conserva la extensión .json.
+
+Actualización de interfaz: la sección Copias de seguridad se muestra al principio de Ajustes. Se eliminó la etiqueta de versión del resumen Movimiento del mes. La versión 1.6.11 se conserva como metadato interno de los respaldos.
+
+Para actualizar: reemplaza la carpeta www en el proyecto Capacitor, conserva android y ejecuta npx cap sync android. Para Render, conserva la ruta existente y publica los cambios.

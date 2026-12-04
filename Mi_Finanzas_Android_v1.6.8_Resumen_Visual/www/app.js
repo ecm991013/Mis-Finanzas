@@ -258,7 +258,7 @@ function renderDashboard(){
   $('flowOpening').textContent=fmtMoney(t.opening);
   $('flowIncome').textContent=fmtMoney(t.income);
   $('flowOut').textContent=fmtMoney(t.outflow);
-  $('monthLabel').textContent=`${monthText(selectedMonth)} · v${APP_VERSION}`;
+  $('monthLabel').textContent=monthText(selectedMonth);
   $('savingBar').style.width=(t.income?Math.min(100,t.saving/t.income*100):0)+'%';
   const recent=[...t.list].sort((a,b)=>b.date.localeCompare(a.date)||b.created-a.created).slice(0,6);
   const target=$('recent');target.className='list'+(recent.length?'':' empty');target.innerHTML=recent.length?recent.map(m=>movementRow(m)).join(''):'Aún no tienes movimientos en este mes.';attachDeleteHandlers(target);

@@ -14,3 +14,22 @@ ESTRUCTURA
 
 NOTA
 El repositorio debe mostrar APP_VERSION = 1.6.11 en www/app.js y el atributo hidden en el div #modal de www/index.html.
+
+
+COPIAS DE SEGURIDAD (añadidas sobre la base estable 1.6.11)
+- En Ajustes encontrarás Exportar copia e Importar copia.
+- El respaldo JSON incluye movimientos, presupuestos y ajustes (saldo inicial, categorías y apariencia).
+- Importar valida el archivo, pide confirmación y reemplaza los datos locales; no combina registros.
+- Mantén una copia adicional del archivo JSON en Drive, OneDrive o un computador.
+- En Android, vuelve a ejecutar: npx cap sync android y genera un APK firmado con la misma clave.
+
+FUNCION NUEVA: EXPORTAR E IMPORTAR DATOS
+En Ajustes > Copias de seguridad:
+1. En el dispositivo de origen, pulsa Exportar copia y guarda/compártela como archivo .json.
+2. Transfiere ese archivo al dispositivo nuevo (Drive, correo, cable, etc.).
+3. Instala Mi Finanzas, abre Ajustes > Copias de seguridad > Importar copia y selecciona el JSON.
+4. Revisa la cantidad de movimientos y confirma. La app se recarga con los datos restaurados.
+
+La copia contiene movimientos, presupuestos por mes, saldo inicial, mes de inicio, categorías y ajustes de apariencia.
+La importación reemplaza los datos locales existentes; no los combina. Haz una copia de respaldo antes de restaurar sobre un dispositivo que ya tenga datos.
+En Android, la copia se abre mediante el menú Compartir para guardarla en Archivos/Drive; se conserva la extensión .json.

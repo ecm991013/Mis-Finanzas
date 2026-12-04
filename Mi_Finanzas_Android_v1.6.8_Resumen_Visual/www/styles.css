@@ -730,3 +730,12 @@ html,body{overscroll-behavior-y:none;}
   visibility: hidden !important;
   pointer-events: none !important;
 }
+
+
+/* Copias de seguridad portables (basadas en la versión estable 1.6.11). */
+.backup-card{border-color:color-mix(in srgb,var(--accent) 30%,var(--line));}
+.backup-badge{flex:0 0 auto;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--accent);border-radius:9px;padding:5px 8px;font-size:9px;font-weight:850;letter-spacing:.08em;}
+.backup-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;}
+.backup-actions button{width:100%;min-height:45px;white-space:normal;}
+.backup-file-input{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;}
+@media(max-width:390px){.backup-actions{grid-template-columns:1fr;gap:8px;}}

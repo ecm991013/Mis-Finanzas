@@ -186,11 +186,21 @@
       <div class="settings-actions"><button class="secondary full" id="resetColors" type="button">Restablecer colores</button><button class="primary full" id="saveColors" type="button">Aplicar colores</button></div>
       <p class="hint">Tus colores se guardan en este dispositivo y se mantienen al cerrar la aplicación.</p>
     </section>
+    <section class="card section settings-card backup-card">
+      <div class="sectionhead"><div><h2>Copias de seguridad</h2><small>Cambia de dispositivo sin perder tu información</small></div><span class="backup-badge">JSON</span></div>
+      <p class="help-text">Guarda tus movimientos, presupuestos, categorías, saldo inicial y apariencia en un archivo que puedes transferir a otro teléfono.</p>
+      <div class="backup-actions">
+        <button class="primary" id="exportBackupBtn" type="button">↓ Exportar copia</button>
+        <button class="secondary" id="importBackupBtn" type="button">↑ Importar copia</button>
+      </div>
+      <input id="importBackupFile" class="backup-file-input" type="file" accept=".json,application/json" aria-label="Seleccionar copia de seguridad de Mi Finanzas">
+      <p class="hint">En el dispositivo anterior, exporta la copia y transfiere el archivo. En el nuevo, selecciónalo aquí. La importación reemplaza los datos locales actuales; primero guarda una copia de esos datos si ya tienes información en este dispositivo.</p>
+    </section>
     <section class="card section">
       <h2>Cómo se calcula tu saldo</h2>
       <p class="help-text">Saldo final = saldo anterior + ingresos − gastos − ahorros separados − deudas registradas.</p>
       <p class="help-text">Las deudas registradas reducen el saldo disponible desde la fecha indicada y se arrastran a los meses siguientes. Si después registras el pago de esa misma deuda como gasto, también se descontará; evita registrar dos veces el mismo importe.</p>
-      <div class="storage-status"><img class="storage-illustration" src="assets/illustrations/shield.webp" alt="" width="384" height="384" decoding="async" loading="lazy"><div><b>Guardado en este dispositivo</b><small>Los cambios se guardan automáticamente. Exporta extractos PDF periódicamente como respaldo.</small></div></div>
+      <div class="storage-status"><img class="storage-illustration" src="assets/illustrations/shield.webp" alt="" width="384" height="384" decoding="async" loading="lazy"><div><b>Guardado en este dispositivo</b><small>Los cambios se guardan automáticamente en este dispositivo. Usa Copias de seguridad para trasladar tus datos a otro equipo.</small></div></div>
     </section>
   </section>
 </main>

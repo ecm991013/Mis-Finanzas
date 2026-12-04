@@ -1,4 +1,4 @@
-const CACHE='mi-finanzas-v16-1611-final-modal-bootguard-20261204';
+const CACHE='mi-finanzas-v16-1611-backup-20261204';
 const FILES=[
   './','./index.html','./styles.css','./app.js','./native-files.js','./excel-template-data.js','./assets/Plantilla_Mi_Finanzas_Profesional.xlsx','./xlsx-zip.js','./manifest.json',
   './assets/app-icon-192.png','./assets/app-icon-512.png','./assets/apple-touch-icon.png',

@@ -36,7 +36,7 @@ async function notify(title, body, id = Math.floor(Date.now() / 1000)) {
 
 function cleanFilename(filename) {
   const safe = String(filename || 'Mi_Finanzas_Exportacion').replace(/[\\/:*?"<>|]/g, '_');
-  return safe.toLowerCase().endsWith('.pdf') || safe.toLowerCase().endsWith('.xlsx') ? safe : `${safe}.pdf`;
+  return ['.pdf','.xlsx','.json'].some(ext => safe.toLowerCase().endsWith(ext)) ? safe : `${safe}.pdf`;
 }
 
 async function writeFileWithFallback(base64, filename) {

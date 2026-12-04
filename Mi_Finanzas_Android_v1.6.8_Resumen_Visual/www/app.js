@@ -70,6 +70,112 @@ function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;'
 function safeRead(key,fallback){try{const value=localStorage.getItem(key);return value?JSON.parse(value):fallback;}catch(error){console.warn(`No se pudo leer ${key}`,error);return fallback;}}
 function safeWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(error){console.error('No se pudo guardar localmente',error);showToast('No se pudo guardar la información. Revisa el espacio disponible.','error');return false;}}
 
+
+// Copias de seguridad portables. Se exportan los mismos datos que se guardan
+// localmente, para restaurarlos en otro navegador o teléfono sin depender del equipo anterior.
+const BACKUP_FORMAT = 'mi-finanzas-backup';
+const BACKUP_SCHEMA_VERSION = 1;
+function createBackupPayload(){
+  return {
+    format: BACKUP_FORMAT,
+    schemaVersion: BACKUP_SCHEMA_VERSION,
+    app: 'Mi Finanzas',
+    appVersion: APP_VERSION,
+    exportedAt: new Date().toISOString(),
+    data: {
+      movements: movements.map(item => ({...item})),
+      budgets: JSON.parse(JSON.stringify(budgets || {})),
+      settings: JSON.parse(JSON.stringify({...settings, categories: [...CATEGORIES]}))
+    }
+  };
+}
+function isBackupObject(value){
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+function validateBackupPayload(payload){
+  if(!isBackupObject(payload) || payload.format !== BACKUP_FORMAT){
+    throw new Error('El archivo no corresponde a una copia de Mi Finanzas.');
+  }
+  if(Number(payload.schemaVersion) !== BACKUP_SCHEMA_VERSION){
+    throw new Error('La copia utiliza una versión de formato que esta aplicación no reconoce.');
+  }
+  const data = payload.data;
+  if(!isBackupObject(data) || !Array.isArray(data.movements) || !isBackupObject(data.budgets) || !isBackupObject(data.settings)){
+    throw new Error('La copia está incompleta o dañada: faltan movimientos, presupuestos o ajustes.');
+  }
+  data.movements.forEach((item,index)=>{
+    if(!isBackupObject(item)) throw new Error(`El movimiento ${index+1} no tiene un formato válido.`);
+    const type = normalizeMovementType(item.type);
+    if(!['income','expense','saving','debt'].includes(type)) throw new Error(`El tipo del movimiento ${index+1} no es válido.`);
+    const value = Number(item.value);
+    if(!Number.isFinite(value) || value < 0) throw new Error(`El valor del movimiento ${index+1} no es válido.`);
+  });
+  for(const [month,monthBudgets] of Object.entries(data.budgets)){
+    if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(month) || !isBackupObject(monthBudgets)) throw new Error(`Los presupuestos de ${month} no tienen un formato válido.`);
+    for(const [category,raw] of Object.entries(monthBudgets)){
+      const amount = Number(raw);
+      if(!Number.isFinite(amount) || amount < 0) throw new Error(`El límite de «${category}» en ${month} no es válido.`);
+    }
+  }
+  const initialBalance = Number(data.settings.initialBalance ?? 0);
+  if(!Number.isFinite(initialBalance) || initialBalance < 0) throw new Error('El saldo inicial de la copia no es válido.');
+  return data;
+}
+async function exportBackup(){
+  try{
+    const payload = createBackupPayload();
+    const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json;charset=utf-8'});
+    if(blob.size < 40) throw new Error('La copia generada está vacía.');
+    const date = new Date().toISOString().slice(0,10);
+    await deliverFile(blob,`Mi_Finanzas_Respaldo_${date}.json`,'application/json','Copia de seguridad');
+  }catch(error){
+    console.error('Error exportando la copia de seguridad:',error);
+    showToast(`No se pudo exportar la copia: ${error.message || error}`,'error',7500);
+  }
+}
+function readBackupFile(file){
+  if(typeof file.text === 'function') return file.text();
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = ()=>resolve(String(reader.result || ''));
+    reader.onerror = ()=>reject(new Error('No se pudo leer el archivo seleccionado.'));
+    reader.readAsText(file,'UTF-8');
+  });
+}
+async function importBackupFile(file){
+  if(!file) return;
+  if(file.size > 20 * 1024 * 1024) throw new Error('El archivo supera el tamaño máximo de 20 MB.');
+  const raw = await readBackupFile(file);
+  let payload;
+  try{ payload = JSON.parse(raw); }
+  catch(_){ throw new Error('El archivo no es un JSON válido o está dañado.'); }
+  const data = validateBackupPayload(payload);
+  const confirmed = await askConfirm({
+    title:'¿Restaurar esta copia?',
+    message:`Se importarán ${data.movements.length} movimientos. Los datos actuales de este dispositivo serán reemplazados. Esta acción no se puede deshacer.`,
+    confirmText:'Restaurar copia',
+    danger:true
+  });
+  if(!confirmed) return;
+
+  const keys = [MOVEMENTS_KEY,BUDGETS_KEY,SETTINGS_KEY];
+  const previous = Object.fromEntries(keys.map(key=>[key,localStorage.getItem(key)]));
+  try{
+    localStorage.setItem(MOVEMENTS_KEY,JSON.stringify(data.movements));
+    localStorage.setItem(BUDGETS_KEY,JSON.stringify(data.budgets));
+    localStorage.setItem(SETTINGS_KEY,JSON.stringify(data.settings));
+  }catch(error){
+    // Si falla alguna escritura, restituye las tres claves originales.
+    for(const key of keys){
+      try{ if(previous[key] === null) localStorage.removeItem(key); else localStorage.setItem(key,previous[key]); }
+      catch(rollbackError){ console.error('No se pudo revertir una clave durante la restauración:',rollbackError); }
+    }
+    throw new Error('No hubo espacio suficiente para restaurar la copia. Los datos anteriores se conservaron en la medida permitida por el navegador.');
+  }
+  showToast('Copia restaurada. La aplicación se actualizará…','success',2500);
+  setTimeout(()=>window.location.reload(),900);
+}
+
 let toastTimer=null;
 function showToast(message,type='success',duration=3600){const host=$('toastHost');if(!host){console.info(message);return;}host.textContent=message;host.className=`toast show ${type}`;host.setAttribute('role','status');clearTimeout(toastTimer);toastTimer=setTimeout(()=>host.classList.remove('show'),duration);}
 function askConfirm({title='¿Confirmas esta acción?',message='Esta acción no se puede deshacer.',confirmText='Confirmar',danger=false}={}){return new Promise(resolve=>{const modal=$('confirmModal');if(!modal){resolve(window.confirm(message));return;}$('confirmTitle').textContent=title;$('confirmMessage').textContent=message;$('confirmAction').textContent=confirmText;$('confirmAction').classList.toggle('danger',danger);modal.classList.remove('hidden');const finish=value=>{modal.classList.add('hidden');$('confirmAction').removeEventListener('click',yes);$('cancelConfirm').removeEventListener('click',no);modal.removeEventListener('click',outside);resolve(value);};const yes=()=>finish(true),no=()=>finish(false),outside=e=>{if(e.target===modal)finish(false);};$('confirmAction').addEventListener('click',yes);$('cancelConfirm').addEventListener('click',no);modal.addEventListener('click',outside);});}
@@ -552,6 +658,18 @@ $('closeExportChooser').addEventListener('click',closeExportChooser);
 $('exportChooserModal').addEventListener('click',event=>{if(event.target===$('exportChooserModal'))closeExportChooser();});
 $('chooseExportPdf').addEventListener('click',()=>{closeExportChooser();buildPdf();});
 $('chooseExportExcel').addEventListener('click',()=>{closeExportChooser();buildExcel();});
+
+
+// Acciones de copia de seguridad: el archivo JSON puede guardarse o compartirse.
+$('exportBackupBtn').addEventListener('click',exportBackup);
+$('importBackupBtn').addEventListener('click',()=>$('importBackupFile').click());
+$('importBackupFile').addEventListener('change',async event=>{
+  const file = event.target.files?.[0];
+  event.target.value = '';
+  if(!file) return;
+  try{ await importBackupFile(file); }
+  catch(error){ console.error('Error importando la copia:',error); showToast(`No se pudo importar la copia: ${error.message || error}`,'error',8000); }
+});
 
 // Inicialización: conserva claves anteriores y guarda categorías detectadas en el historial.
 settings.categories=[...CATEGORIES];persistSettings();persistMovements();

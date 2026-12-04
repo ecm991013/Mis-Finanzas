@@ -1,0 +1,32 @@
+MI FINANZAS 1.6.7 - PDF Y EXCEL PROFESIONAL
+
+FUNCIONES
+- En el botón Exportar aparecen dos opciones: Extracto PDF o Excel profesional.
+- El PDF A4 se genera localmente, sin depender de librerías CDN.
+- El Excel se genera usando la plantilla profesional incluida (Dashboard, Movimientos, Presupuestos, Metas de ahorro, Deudas, Tendencia mensual y Listas). Conserva los gráficos y estilos existentes y recalcula fórmulas al abrirlo en Excel.
+- En Android, los archivos se guardan primero en Documentos/Mi Finanzas. Si Android no permite esa ubicación, se crea un archivo temporal y se abre Compartir para que el usuario elija Archivos o Drive.
+- El sistema puede mostrar una notificación de exportación si se concede permiso.
+
+ACTUALIZAR UN PROYECTO ANDROID YA EXISTENTE
+1. Haz una copia de seguridad de tus movimientos/exporta el Excel actual.
+2. Conserva la carpeta android existente y el mismo keystore/firma de aplicación.
+3. Reemplaza la carpeta www completa por la carpeta www de este paquete.
+4. En CMD, situado en la carpeta raíz del proyecto, ejecuta:
+   npm install
+   npx cap sync android
+   npx cap open android
+   (También puedes ejecutar: npm run android:sync; este comando copia los módulos web de Capacitor y luego sincroniza Android.)
+5. En Android Studio genera Build > Build Bundle(s) / APK(s) > Build APK(s).
+6. Instala el nuevo APK encima del anterior. No desinstales la versión anterior.
+
+¿POR QUÉ ES IMPORTANTE npm install?
+El script postinstall copia las dependencias web de Capacitor a www/vendor/capacitor. Si reemplazas www, esa carpeta vendor puede desaparecer; npm install vuelve a generarla antes de sincronizar Android. También puedes ejecutar npm run android:sync, que copia esos módulos automáticamente antes de cap sync.
+
+PROBAR EN TREBEDIT
+- Desde file:// el módulo nativo Android se omite intencionalmente. El navegador intenta descargar el archivo; TrebEdit puede tratar las descargas de forma distinta.
+- Para comprobar el guardado en Documentos y el menú Compartir, compila e instala el APK.
+
+IMPORTANTE
+- El proyecto conserva las claves localStorage anteriores y el identificador com.mifinanzas.personal.
+- Mantén el mismo certificado de firma para actualizar sin desinstalar.
+- El archivo entregado es el código fuente preparado para compilar, no un APK ya compilado.

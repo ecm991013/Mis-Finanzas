@@ -1,0 +1,13 @@
+MI FINANZAS 1.6.4 — DEUDAS DESCONTADAS DEL SALDO DISPONIBLE
+
+- Registrar un movimiento de tipo Deuda ahora reduce el saldo disponible del mes.
+- Las deudas de meses anteriores también se descuentan al calcular el saldo inicial/arrastrado de meses posteriores.
+- El saldo final mensual ahora se calcula como: saldo anterior + ingresos - gastos - ahorros - deudas.
+- El flujo de salidas del mes incluye gastos, ahorros y deudas.
+- El historial y el extracto PDF muestran las deudas como salidas (importe negativo) y el saldo progresivo las descuenta.
+- El resumen del PDF incluye el total de deudas registradas del mes.
+- Se actualizó el texto de ayuda para explicar el nuevo criterio y advertir sobre el doble descuento si el usuario vuelve a registrar el mismo importe como gasto.
+- Se mantienen las claves de almacenamiento y el identificador Android existentes.
+
+NOTA DE USO
+Esta app aplica el criterio solicitado: al registrar una deuda, su valor reduce el saldo disponible y se arrastra a meses futuros. Si registras además el pago de esa misma deuda como gasto, ese gasto volverá a reducir el saldo. No registres dos veces el mismo importe salvo que quieras reflejar una nueva salida de dinero.

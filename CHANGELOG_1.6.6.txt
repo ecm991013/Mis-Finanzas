@@ -1,0 +1,9 @@
+MI FINANZAS 1.6.6 — EXPORTACIÓN PDF Y EXCEL
+
+- Se añadió selector de exportación con dos opciones: PDF tipo extracto bancario y Excel profesional.
+- El Excel parte de la plantilla profesional existente y completa las hojas de movimientos, presupuesto, ahorro, deudas, tendencia mensual y listas.
+- Los movimientos exportados incluyen todo el historial, no solo el mes consultado. Dashboard y Presupuestos muestran el mes seleccionado.
+- Se incorpora fflate como dependencia local; el compresor XLSX se copia a www/vendor durante npm install/postinstall. El libro XLSX se actualiza directamente en XML para conservar gráficos, estilos y la estructura original de la plantilla.
+- Se mejora la carga del puente Capacitor mediante import map estático y carga condicional del módulo nativo.
+- La entrega de PDF y Excel usa un método nativo común: intenta guardar en Documentos/Mi Finanzas; si Android lo bloquea, usa caché privada y abre Compartir para guardar en Archivos o Drive.
+- Se conserva el appId y las claves de almacenamiento existentes.

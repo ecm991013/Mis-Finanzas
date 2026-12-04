@@ -1,0 +1,32 @@
+MI FINANZAS 1.6.5 — DEUDAS RESTADAS DEL SALDO DISPONIBLE
+
+CAMBIO PRINCIPAL
+Cuando registras un movimiento de tipo “Deuda”, su importe se descuenta del saldo disponible del mes. El importe también permanece descontado en los meses siguientes mediante el saldo arrastrado.
+
+FÓRMULA
+Saldo final = saldo anterior + ingresos - gastos - ahorros - deudas registradas.
+
+EJEMPLO
+Saldo anterior: $1.000.000
+Ingreso: $500.000
+Gastos: $100.000
+Ahorro: $50.000
+Deuda registrada: $200.000
+Saldo final: $1.150.000
+
+IMPORTANTE
+Esta versión usa el criterio que solicitaste: registrar la deuda reduce el saldo disponible de inmediato. Si después registras el pago de esa misma deuda como un gasto, ese pago también se descuenta. Evita registrar dos veces el mismo importe si no quieres que se reste dos veces.
+
+ACTUALIZAR
+1. Haz una copia de seguridad de los datos y del proyecto actual.
+2. Reemplaza la carpeta www por la incluida en este ZIP.
+3. Copia el package.json nuevo a la raíz del proyecto.
+4. Ejecuta npm install y npx cap sync android.
+5. Abre Android Studio y genera un APK nuevo.
+6. Instala encima de la versión anterior usando la misma firma/keystore y el mismo appId com.mifinanzas.personal. No desinstales la app anterior.
+
+Se conservan las claves localStorage de movimientos, presupuestos y ajustes.
+
+
+VERSION 1.6.5
+Esta versión incluye normalización de tipos de deuda y limpieza del caché Service Worker en APK para evitar que se ejecute app.js antiguo. En el balance, la fecha/mes visible ahora incluye la versión 1.6.5. Al guardar una deuda se muestra una confirmación con el nuevo saldo.

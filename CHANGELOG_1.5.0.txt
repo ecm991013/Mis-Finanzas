@@ -1,0 +1,24 @@
+MI FINANZAS 1.5.0 — REDISEÑO VISUAL PREMIUM
+
+DISEÑO Y EXPERIENCIA
+- Nueva identidad visual con marca de cartera, jerarquía tipográfica y textos secundarios.
+- Superficies, tarjetas, botones, campos, navegación y modales rediseñados con radios y sombras uniformes.
+- Mejor adaptación a móviles pequeños: selector de mes a ancho completo, importes ajustables y textos con salto seguro.
+- Nueva sección visual de accesos a Presupuesto, Ahorro e Historial.
+- Ilustraciones 3D originales de cartera, calendario, alcancía, recibo, crecimiento y protección.
+- Iconos vectoriales existentes refinados con tamaños, fondos y estados coherentes.
+
+TEMAS
+- Galería visual de siete paletas (seis oscuras y una clara) más la opción personalizada.
+- Al seleccionar un tema predefinido se guarda automáticamente en el dispositivo.
+- Los controles de color personalizados se conservan y siguen funcionando.
+- Mejor coherencia de fondos, paneles, acentos, bordes, botones y navegación con cada paleta.
+
+INSTALACIÓN
+- Manifest con iconos de aplicación de 192 y 512 px.
+- Service Worker con caché nuevo y precarga de ilustraciones.
+- Se conserva appId com.mifinanzas.personal y las claves de almacenamiento local.
+
+COMPATIBILIDAD
+- No se cambian los identificadores de almacenamiento ni la lógica financiera de la versión 1.4.0.
+- Mantiene formato COP, movimientos editables, categorías y presupuestos personalizados, arrastre mensual e informe PDF.

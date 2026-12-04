@@ -1,0 +1,8 @@
+MI FINANZAS 1.5.1 — AJUSTE RESPONSIVO PARA CELULARES
+
+- Se cambiaron las tarjetas ilustradas a formato horizontal en celulares para evitar recortes y textos comprimidos.
+- Las seis ilustraciones se muestran completas con object-fit: contain y áreas de imagen cuadradas.
+- Se añadieron dimensiones y carga diferida a las imágenes para reducir saltos de diseño.
+- Se ajustaron encabezado, resumen, tarjetas de acciones, listas, formularios, presupuesto y navegación inferior para anchos pequeños.
+- Se reforzó el comportamiento en pantallas de 320–600 px y en móviles horizontales.
+- Se conservaron los archivos de movimientos, presupuestos y ajustes, así como la lógica financiera.

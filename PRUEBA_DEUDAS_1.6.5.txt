@@ -1,0 +1,9 @@
+PRUEBAS PARA MI FINANZAS 1.6.5
+
+1) Mes actual: saldo anterior 1.000.000, ingreso 500.000, gasto 100.000, ahorro 50.000, deuda 200.000. Saldo esperado: 1.150.000.
+2) Mes siguiente: saldo inicial esperado 1.150.000. La deuda del mes anterior no se vuelve a descontar en el mes siguiente porque ya está incluida en el saldo arrastrado.
+3) Deuda histórica con tipo 'deuda' o 'Debt': al abrir la app se normaliza a 'debt' y se descuenta.
+4) Deuda editada o eliminada: se recalculan cierres y arrastres desde los movimientos guardados.
+5) Al guardar una deuda la app muestra una confirmación con el importe descontado y el nuevo saldo.
+
+No registrar el pago de una misma obligación también como gasto si el registro de deuda ya se utilizó para reflejar la salida completa: eso sería un segundo movimiento y se restaría también.

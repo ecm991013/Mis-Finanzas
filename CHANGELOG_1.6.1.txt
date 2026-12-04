@@ -1,0 +1,8 @@
+MI FINANZAS 1.6.1
+
+- Evita cargar native-files.js cuando la app se abre desde file:// (TrebEdit), evitando el bloqueo CORS por origen null.
+- En TrebEdit, el PDF usa la ruta de descarga web de respaldo de app.js.
+- En Android/HTTPS, conserva la integración nativa Capacitor para guardar y compartir el PDF.
+- No cambia las claves de almacenamiento ni el identificador Android.
+
+Nota: la vista previa de TrebEdit no reproduce las funciones nativas de Android; valida el guardado/compartir PDF instalando el APK.

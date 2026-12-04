@@ -1,0 +1,18 @@
+MI FINANZAS 1.2.0 - PERSONALIZACIÓN Y EDICIÓN
+
+NOVEDADES
+- Se añadió edición de movimientos existentes desde Inicio e Historial.
+- Al editar se puede cambiar tipo, descripción, valor, categoría, fecha y notas.
+- Se mantienen los identificadores originales de los movimientos editados.
+- Los límites de presupuesto por categoría se configuran desde Ajustes y se guardan por mes.
+- La pantalla Presupuesto muestra el uso y avance de los límites configurados.
+- Ajustes incluye temas Esmeralda, Azul océano, Violeta, Rosa y Ámbar.
+- Se pueden personalizar colores de fondo, tarjetas, acento y texto.
+- La apariencia seleccionada se guarda en el dispositivo.
+- Se corrigió el registro del Service Worker: no intenta ejecutarse al abrir desde file://, evitando el error visto en TrebEdit.
+- Se conservan las claves de almacenamiento de movimientos, presupuestos y ajustes de versiones anteriores.
+
+IMPORTANTE
+- Antes de actualizar el APK, conserva una copia de seguridad.
+- Para actualizar una instalación existente, usa el mismo appId y firma de Android; no desinstales la versión anterior.
+- El proyecto entregado es código fuente listo para sincronizar y compilar; no es un APK ya compilado.

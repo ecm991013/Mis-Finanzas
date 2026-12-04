@@ -1,0 +1,20 @@
+MI FINANZAS 1.6.2
+
+Novedades:
+- Alertas de presupuesto al cruzar el 80% y el 100% de un límite mensual.
+- En Android, las alertas se muestran como notificaciones del sistema (requieren permiso).
+- Al guardar límites, avisa si el gasto existente ya está cerca o por encima del tope.
+- Confirmaciones visuales para eliminar movimientos y categorías.
+- Burbujas/toasts de confirmación para guardar movimientos, ajustes, límites, temas y exportaciones.
+- PDF guardado en Documentos/Mi Finanzas en Android y notificación del sistema "PDF descargado".
+- En TrebEdit, el PDF usa la descarga del navegador y muestra un aviso para revisar Descargas.
+- Se conserva el identificador Android y las claves de almacenamiento existentes.
+
+Para actualizar un proyecto ya configurado:
+1. Reemplazar la carpeta www por la nueva.
+2. Reemplazar package.json y scripts/copy-capacitor-web.cjs.
+3. En la carpeta raíz ejecutar npm install.
+4. Ejecutar npx cap sync android.
+5. Abrir Android Studio y generar un nuevo APK.
+
+La primera vez que se utilicen las notificaciones Android solicitará permiso. Si se deniega, las confirmaciones dentro de la aplicación seguirán funcionando.

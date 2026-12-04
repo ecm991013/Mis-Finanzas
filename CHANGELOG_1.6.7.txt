@@ -1,0 +1,9 @@
+MI FINANZAS 1.6.7
+
+- Menú único de exportación: Extracto PDF o Excel profesional.
+- PDF A4 generado localmente, sin CDN ni dependencias externas.
+- Guardado nativo reforzado: Documents primero, Cache como respaldo y Share con adjunto de archivo, con alternativa URI.
+- Notificación del sistema después de exportar cuando el permiso está concedido.
+- Excel generado desde la plantilla profesional incorporada; conserva siete hojas, estilos, fórmulas y gráficos del dashboard.
+- El libro exporta los movimientos históricos, presupuestos del mes seleccionado, aportes de ahorro por categoría, deudas y tendencia mensual.
+- Se conserva el almacenamiento local y el identificador Android com.mifinanzas.personal.

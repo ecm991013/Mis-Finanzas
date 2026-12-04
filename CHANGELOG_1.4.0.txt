@@ -1,0 +1,15 @@
+MI FINANZAS 1.4.0
+
+MEJORAS VISUALES
+- Iconos SVG vectoriales en accesos rápidos, navegación, movimientos y exportación PDF.
+- Ilustración financiera decorativa en la tarjeta de saldo.
+- Ajustes de tamaño, alineación y contraste de iconos para pantallas pequeñas.
+
+FORMATO DE DINERO
+- Los campos de valor ahora muestran separador de miles colombiano: $100.000.
+- Aplicado a movimientos, saldo inicial y límites mensuales de presupuesto.
+- El dato se guarda como número entero COP, sin el símbolo ni separadores, para mantener cálculos y exportaciones correctos.
+- Se conserva el almacenamiento local y las claves de datos de versiones anteriores.
+
+NOTA
+- Esta es la versión fuente; genera un APK nuevo con Capacitor/Android Studio.

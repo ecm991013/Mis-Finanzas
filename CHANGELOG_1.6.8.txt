@@ -1,0 +1,10 @@
+MI FINANZAS 1.6.8 — LIMPIEZA DEL RESUMEN Y CONTRASTE DE ILUSTRACIONES
+
+- Se elimina el texto explicativo de deuda debajo del saldo disponible. El valor del saldo y los totales siguen calculándose igual; las deudas continúan descontándose.
+- En Movimiento del mes, el bloque de ahorro acumulado queda reducido al título y al importe, sin texto secundario.
+- Se actualiza la versión visible a 1.6.8.
+- Se cambia la caché del Service Worker para forzar la carga de los archivos web actualizados.
+- En temas claros, las ilustraciones dejan de usar mezcla screen, que las hacía casi blancas. Se muestran con mezcla normal, saturación y contraste ajustados, fondo pastel suave y sombras ligeras.
+- En temas oscuros se conserva el tratamiento visual existente.
+
+No se modifican los datos guardados, el cálculo de deudas, ahorros, saldos mensuales, exportación PDF/Excel ni la configuración Android.

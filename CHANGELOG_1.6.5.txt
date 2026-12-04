@@ -1,0 +1,17 @@
+MI FINANZAS 1.6.5 — CÁLCULO DE DEUDAS REFORZADO
+
+- Se centralizó el efecto de cada movimiento en el saldo: ingresos suman; gastos, ahorros y deudas restan.
+- Se normalizan valores históricos del tipo de movimiento (deuda/deudas/debt/obligación) para que los registros existentes también se descuenten.
+- Se normalizan valores monetarios a positivos y se aplica el signo desde el tipo, evitando que una deuda con valor negativo se convierta accidentalmente en un ingreso.
+- El saldo inicial de meses posteriores incorpora una sola vez los movimientos previos, incluidas las deudas.
+- Al guardar una deuda, la app muestra el importe descontado y el nuevo saldo disponible.
+- En el balance mensual se indica cuánto se descontó por deudas en el mes.
+- Se muestra la versión en el encabezado del mes para verificar qué compilación está instalada.
+- En Android/Capacitor se deshabilita y limpia el Service Worker de la app para evitar que el WebView reutilice JavaScript antiguo después de actualizar el APK. La PWA alojada en HTTPS mantiene su caché con versión nueva.
+- Se conservan las claves localStorage y el identificador Android existente.
+
+PRUEBA DE REFERENCIA
+Saldo anterior $1.000.000 + ingreso $500.000 - gasto $100.000 - ahorro $50.000 - deuda $200.000 = saldo disponible $1.150.000.
+
+VERIFICACIÓN VISUAL
+En el panel principal, junto al mes, debe aparecer 'v1.6.5'. Si no aparece, el APK que está abierto no contiene esta carpeta www actualizada. Al guardar un movimiento tipo Deuda, debe aparecer una confirmación con el importe descontado y el nuevo saldo.

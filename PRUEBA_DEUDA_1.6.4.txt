@@ -1,0 +1,19 @@
+PRUEBA DE DEUDAS — MI FINANZAS 1.6.4
+
+Caso 1: movimiento dentro del mes
+Saldo anterior: $1.000.000
+Ingreso: $500.000
+Gasto: $100.000
+Ahorro: $50.000
+Deuda: $200.000
+Saldo final esperado: $1.150.000
+Cálculo: 1.000.000 + 500.000 - 100.000 - 50.000 - 200.000 = 1.150.000
+
+Caso 2: arrastre al mes siguiente
+El saldo inicial del mes siguiente debe ser $1.150.000, por lo que la deuda queda descontada una sola vez desde el mes en que se registró.
+
+Caso 3: edición/eliminación
+Al editar o eliminar el movimiento de deuda, el saldo mensual y los saldos arrastrados se recalculan a partir del historial actualizado.
+
+NOTA
+Si se registra otra salida como gasto por el pago de esa misma deuda, el gasto también se resta. El modelo de esta versión descuenta la deuda al registrarla, tal como se solicitó.

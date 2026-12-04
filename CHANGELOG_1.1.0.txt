@@ -1,0 +1,7 @@
+MI FINANZAS 1.1.0
+- Presupuestos mensuales con topes por categoría.
+- Arrastre automático del saldo mensual de cierre al mes siguiente.
+- Historial navegable por mes, filtro por tipo y eliminación de movimientos.
+- Extracto financiero en PDF para el mes seleccionado.
+- Ajuste del saldo inicial y del mes de inicio del control.
+- Se conserva la clave de almacenamiento de movimientos para mantener los registros creados en versiones anteriores.

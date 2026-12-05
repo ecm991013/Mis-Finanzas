@@ -3,7 +3,7 @@
 const MOVEMENTS_KEY = 'mi_finanzas_movimientos_v1';
 const BUDGETS_KEY = 'mi_finanzas_presupuestos_v2';
 const SETTINGS_KEY = 'mi_finanzas_ajustes_v2';
-const APP_VERSION = '1.6.11';
+const APP_VERSION = '1.6.12';
 const $ = (id) => document.getElementById(id);
 
 // Estado explícito del formulario principal: evita que CSS o el navegador
@@ -22,7 +22,7 @@ const DEFAULT_CATEGORIES = ['Alimentación','Transporte','Vivienda','Servicios',
 let CATEGORIES = [...DEFAULT_CATEGORIES];
 const TYPE_LABELS = { income:'Ingreso', expense:'Gasto', saving:'Ahorro', debt:'Deuda' };
 const TYPE_ICONS = { income:'↙', expense:'↗', saving:'◇', debt:'▤' };
-const TYPE_SIGNS = { income:'+', expense:'−', saving:'−', debt:'−' };
+const TYPE_SIGNS = { income:'+', expense:'−', saving:'−', debt:'+' };
 const TYPE_COLORS = { income:'green', expense:'red', saving:'blue', debt:'orange' };
 const COLOR_THEMES = {
   emerald:{bg:'#0b1210',panel:'#141f1b',panel2:'#1d2b24',accent:'#78d7a2',text:'#eef5f0',muted:'#9aafa3',line:'#304239',red:'#ef9b9b',blue:'#91bde7',orange:'#e7b77e'},
@@ -58,7 +58,9 @@ function movementEffect(item){
   const type=normalizeMovementType(item?.type);
   const value=Math.abs(Number(item?.value)||0);
   if(type==='income')return value;
-  if(type==='expense'||type==='saving'||type==='debt')return -value;
+  if(type==='expense'||type==='saving')return -value;
+  // Registrar una obligación no mueve dinero de la cuenta o efectivo disponible.
+  if(type==='debt')return 0;
   return 0;
 }
 function parseMoney(value){const digits=String(value??'').replace(/[^0-9]/g,'');return digits?Number(digits):0;}
@@ -209,6 +211,16 @@ function persistMovements(){return safeWrite(MOVEMENTS_KEY,movements);}
 function persistBudgets(){return safeWrite(BUDGETS_KEY,budgets);}
 function persistSettings(){return safeWrite(SETTINGS_KEY,settings);}
 function sum(list,filter){return list.filter(filter).reduce((total,item)=>total+(Number(item.value)||0),0);}
+function normalizeDebtCategory(value){return String(value??'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ');}
+function isDebtPayment(item){return normalizeMovementType(item?.type)==='expense'&&normalizeDebtCategory(item?.category)==='pago de deuda';}
+// Calcula la deuda pendiente acumulada hasta el mes consultado. Los abonos son
+// gastos normales, por lo que también reducen el efectivo disponible.
+function outstandingDebt(month){
+  const history=movements.filter(m=>monthFromDate(m.date)<=month);
+  const incurred=sum(history,m=>normalizeMovementType(m.type)==='debt');
+  const paid=sum(history,isDebtPayment);
+  return Math.max(0,incurred-paid);
+}
 function monthMovements(month){return movements.filter(m=>monthFromDate(m.date)===month);}
 function monthSums(month){const list=monthMovements(month);return{list,income:sum(list,x=>normalizeMovementType(x.type)==='income'),expense:sum(list,x=>normalizeMovementType(x.type)==='expense'),saving:sum(list,x=>normalizeMovementType(x.type)==='saving'),debt:sum(list,x=>normalizeMovementType(x.type)==='debt')};}
 // Ahorro acumulado: suma todos los movimientos de ahorro hasta el mes consultado.
@@ -228,8 +240,10 @@ function openingBalance(month){
 function ledger(month){
   const t=monthSums(month);
   const opening=openingBalance(month);
-  const closing=opening+t.income-t.expense-t.saving-t.debt;
-  return{...t,opening,closing,outflow:t.expense+t.saving+t.debt};
+  // Las deudas nuevas no reducen efectivo; sus abonos ya forman parte de gastos.
+  const closing=opening+t.income-t.expense-t.saving;
+  const debtPayments=sum(t.list,isDebtPayment);
+  return{...t,opening,closing,outflow:t.expense+t.saving,debtPayments,outstandingDebt:outstandingDebt(month)};
 }
 function expenseByCategory(month,category){return sum(monthMovements(month),m=>normalizeMovementType(m.type)==='expense'&&m.category===category);}
 function amountClass(type){return TYPE_COLORS[normalizeMovementType(type)]||'';}
@@ -254,7 +268,7 @@ function renderDashboard(){
   $('expenseTotal').textContent=fmtMoney(t.expense);
   $('savingTotal').textContent=fmtMoney(t.saving);
   $('savingAccumulated').textContent=fmtMoney(cumulativeSavings(selectedMonth));
-  $('debtTotal').textContent=fmtMoney(t.debt);
+  $('debtTotal').textContent=fmtMoney(t.outstandingDebt);
   $('flowOpening').textContent=fmtMoney(t.opening);
   $('flowIncome').textContent=fmtMoney(t.income);
   $('flowOut').textContent=fmtMoney(t.outflow);
@@ -355,7 +369,7 @@ function saveMovement(event){
   const affectedBudgetKeys=new Set();if(existing&&existing.type==='expense')affectedBudgetKeys.add(`${monthFromDate(existing.date)}|${existing.category}`);if(item.type==='expense')affectedBudgetKeys.add(`${monthFromDate(item.date)}|${item.category}`);const beforeBudgetSpend={};for(const key of affectedBudgetKeys){const [month,category]=key.split('|');beforeBudgetSpend[key]=expenseByCategory(month,category);}
   if(existing){movements=movements.map(m=>m.id===editingId?item:m);}else movements.push(item);
   if(Number(settings.initialBalance)===0 && monthFromDate(item.date)<(settings.startMonth||monthFromDate(item.date))){settings.startMonth=monthFromDate(item.date);persistSettings();}
-  if(persistMovements()){setMovementModalVisible(false);$('editingId').value='';$('saveMovementBtn').textContent='Guardar movimiento';setSelectedMonth(monthFromDate(item.date));changeTab('home');checkBudgetThresholds(beforeBudgetSpend,affectedBudgetKeys);if(type==='debt'){const current=ledger(monthFromDate(item.date));showToast(`Deuda registrada: ${fmtMoney(item.value)} descontados. Nuevo saldo disponible: ${fmtMoney(current.closing)}.`,'success',6000);}else{showToast(existing?'Cambios del movimiento guardados.':'Movimiento registrado correctamente.');}}
+  if(persistMovements()){setMovementModalVisible(false);$('editingId').value='';$('saveMovementBtn').textContent='Guardar movimiento';setSelectedMonth(monthFromDate(item.date));changeTab('home');checkBudgetThresholds(beforeBudgetSpend,affectedBudgetKeys);if(type==='debt'){const current=ledger(monthFromDate(item.date));showToast(`Deuda registrada: ${fmtMoney(item.value)}. No reduce tu saldo disponible (${fmtMoney(current.closing)}). Deuda pendiente: ${fmtMoney(current.outstandingDebt)}.`,'success',6500);}else if(isDebtPayment(item)){const current=ledger(monthFromDate(item.date));showToast(`Abono de deuda registrado: ${fmtMoney(item.value)}. Saldo disponible: ${fmtMoney(current.closing)}. Deuda pendiente: ${fmtMoney(current.outstandingDebt)}.`,'success',6500);}else{showToast(existing?'Cambios del movimiento guardados.':'Movimiento registrado correctamente.');}}
 }
 function checkBudgetThresholds(beforeSpend,keys){for(const key of keys){const [month,category]=key.split('|');const limit=Number(budgets[month]?.[category])||0;if(limit<=0)continue;const previous=Number(beforeSpend[key])||0;const current=expenseByCategory(month,category);const oldPct=previous/limit*100;const newPct=current/limit*100;if(newPct>=100&&oldPct<100){const body=`${category}: llevas ${fmtMoney(current)} de ${fmtMoney(limit)}. Has superado el límite de ${monthText(month)}.`;showToast(body,'error',6000);notifyDevice('Límite de presupuesto superado',body,Math.floor(Date.now()/1000));}else if(newPct>=80&&oldPct<80){const body=`${category}: llevas ${Math.round(newPct)}% del límite (${fmtMoney(current)} de ${fmtMoney(limit)}).`;showToast(body,'warning',6000);notifyDevice('Estás cerca de tu límite',body,Math.floor(Date.now()/1000));}}}
 
@@ -407,8 +421,8 @@ function makePdfDocument(month,t){
     let values;
     if(!m){values=['—','Sin movimientos registrados para este periodo','—','—','—',money(t.closing)];}
     else{
-      let effect=0;if(m.type==='income')effect=m.value;else if(m.type==='expense'||m.type==='saving'||m.type==='debt')effect=-m.value;running+=effect;
-      const sign=m.type==='income'?'+':'−';
+      const normalizedType=normalizeMovementType(m.type);running+=movementEffect(m);
+      const sign=(normalizedType==='income'||normalizedType==='debt')?'+':'−';
       values=[fmtDate(m.date),m.description,TYPE_LABELS[normalizeMovementType(m.type)]||m.type,m.category||'Sin categoría',`${sign} ${money(m.value)}`,money(running)];
     }
     const wrapped=values.map((v,i)=>pdfWrap(v,Math.max(8,Math.floor((col[i]-10)/(i===1||i===3?4.4:4.2)))));
@@ -416,12 +430,12 @@ function makePdfDocument(month,t){
     if(y+rh>H-65){pages.push(commands);startPage(false);}
     if(index%2===1)commands+=pdfRect(tableX,y,W-2*margin,rh,'#F7FAF8');
     let xx=tableX;
-    wrapped.forEach((lines,i)=>{lines.slice(0,3).forEach((line,j)=>{let color=colors.ink;if(i===4&&m){color=normalizeMovementType(m.type)==='income'?colors.green:(['expense','saving','debt'].includes(normalizeMovementType(m.type))?colors.red:colors.muted);}commands+=pdfText(xx+5,y+12+j*9,line,6.4,color,i===4||i===5);});xx+=col[i];});
+    wrapped.forEach((lines,i)=>{lines.slice(0,3).forEach((line,j)=>{let color=colors.ink;if(i===4&&m){color=normalizeMovementType(m.type)==='income'?colors.green:(['expense','saving'].includes(normalizeMovementType(m.type))?colors.red:colors.muted);}commands+=pdfText(xx+5,y+12+j*9,line,6.4,color,i===4||i===5);});xx+=col[i];});
     commands+=pdfLine(tableX,y+rh,W-margin,y+rh,colors.line,.35);y+=rh;
   });
   if(y>H-125){pages.push(commands);startPage(false);}
   y+=18;commands+=pdfText(margin,y,'RESUMEN DE CIERRE',10,colors.ink,true);y+=16;
-  const summary=[`Saldo anterior: ${money(t.opening)}`,`Ingresos del mes: ${money(t.income)}`,`Gastos del mes: ${money(t.expense)}`,`Ahorro separado este mes: ${money(t.saving)}`,`Deudas registradas: ${money(t.debt)}`,`Ahorro acumulado hasta este mes: ${money(cumulative)}`,`Saldo que pasa al siguiente mes: ${money(t.closing)}`];
+  const summary=[`Saldo anterior: ${money(t.opening)}`,`Ingresos del mes: ${money(t.income)}`,`Gastos del mes: ${money(t.expense)}`,`Ahorro separado este mes: ${money(t.saving)}`,`Deudas nuevas registradas este mes: ${money(t.debt)}`,`Abonos a deuda este mes: ${money(t.debtPayments)}`,`Deuda pendiente total al cierre: ${money(t.outstandingDebt)}`,`Ahorro acumulado hasta este mes: ${money(cumulative)}`,`Saldo que pasa al siguiente mes: ${money(t.closing)}`];
   summary.forEach((line,i)=>{commands+=pdfText(margin,y+i*13,line,8,i===6?colors.green:colors.muted,i===6);});
   pages.push(commands);
   // Construye un PDF 1.4 válido con fuentes estándar; no depende de CDN ni de conexión.
@@ -577,8 +591,8 @@ async function buildExcelWorkbook(){
   writeXmlCell(wsD,6,'A','',{formula:dateCriteriaFormula('income',rangeEnd,startFormula,endFormula)});
   writeXmlCell(wsD,6,'D','',{formula:dateCriteriaFormula('expense',rangeEnd,startFormula,endFormula)});
   writeXmlCell(wsD,6,'G','',{formula:dateCriteriaFormula('saving',rangeEnd,startFormula,endFormula)});
-  writeXmlCell(wsD,6,'J','',{formula:dateCriteriaFormula('debt',rangeEnd,startFormula,endFormula)});
-  writeXmlCell(wsD,10,'A','',{formula:'A6-D6-G6-J6'});
+  writeXmlCell(wsD,6,'J','',{formula:`MAX(0,SUMIFS(Movimientos!$F$2:$F$${rangeEnd},Movimientos!$C$2:$C$${rangeEnd},\"debt\",Movimientos!$B$2:$B$${rangeEnd},\"<\"&${endFormula})-SUMIFS(Movimientos!$F$2:$F$${rangeEnd},Movimientos!$C$2:$C$${rangeEnd},\"expense\",Movimientos!$E$2:$E$${rangeEnd},\"Pago de deuda\",Movimientos!$B$2:$B$${rangeEnd},\"<\"&${endFormula}))`});
+  writeXmlCell(wsD,10,'A','',{formula:'A6-D6-G6'});
   files[paths['Dashboard']]=xmlBytes(wsD);
 
   // Presupuestos del mes consultado por el usuario.

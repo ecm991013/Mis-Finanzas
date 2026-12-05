@@ -60,8 +60,8 @@
       <div class="sectionhead"><h2>Movimiento del mes</h2><span id="monthLabel"></span></div>
       <div class="metric"><div><span>Ahorros separados este mes</span><b id="savingTotal">$0</b></div><div class="bar"><span id="savingBar"></span></div></div>
       <div class="metric cumulative-saving"><div><span>Ahorro acumulado</span><b id="savingAccumulated">$0</b></div></div>
-      <div class="metric"><div><span>Deudas registradas</span><b id="debtTotal">$0</b></div></div>
-      <div class="mini-flow"><span>Saldo anterior</span><b id="flowOpening">$0</b><span>+</span><span>Ingresos</span><b id="flowIncome">$0</b><span>−</span><span>Gastos, ahorros y deudas</span><b id="flowOut">$0</b></div>
+      <div class="metric"><div><span>Deuda pendiente</span><b id="debtTotal">$0</b></div></div>
+      <div class="mini-flow"><span>Saldo anterior</span><b id="flowOpening">$0</b><span>+</span><span>Ingresos</span><b id="flowIncome">$0</b><span>−</span><span>Gastos y ahorros</span><b id="flowOut">$0</b></div>
     </section>
 
     <section class="section">
@@ -186,7 +186,12 @@
       <div class="settings-actions"><button class="secondary full" id="resetColors" type="button">Restablecer colores</button><button class="primary full" id="saveColors" type="button">Aplicar colores</button></div>
       <p class="hint">Tus colores se guardan en este dispositivo y se mantienen al cerrar la aplicación.</p>
     </section>
-
+<section class="card section">
+      <h2>Cómo se calcula tu saldo</h2>
+      <p class="help-text">Saldo final = saldo anterior + ingresos − gastos − ahorros separados − deudas registradas.</p>
+      <p class="help-text">Las deudas registradas reducen el saldo disponible desde la fecha indicada y se arrastran a los meses siguientes. Si después registras el pago de esa misma deuda como gasto, también se descontará; evita registrar dos veces el mismo importe.</p>
+      <div class="storage-status"><img class="storage-illustration" src="assets/illustrations/shield.webp" alt="" width="384" height="384" decoding="async" loading="lazy"><div><b>Guardado en este dispositivo</b><small>Los cambios se guardan automáticamente en este dispositivo. Usa Copias de seguridad para trasladar tus datos a otro equipo.</small></div></div>
+    </section>
 
     <p class="help-text settings-backup-intro">Guarda o recupera tus datos antes de cambiar de dispositivo.</p>
     <section class="card section settings-card backup-card">
@@ -269,7 +274,7 @@
       <label>Categoría<select id="category"></select></label>
       <label>Fecha<input id="date" type="date" required></label>
       <label>Notas<textarea id="notes" rows="2" placeholder="Opcional"></textarea></label>
-      <p class="form-note" id="debtNote">La deuda se descuenta del saldo disponible desde la fecha registrada. Evita registrar de nuevo el mismo importe como gasto para no descontarlo dos veces.</p>
+      <p class="form-note" id="debtNote">Registrar una deuda no reduce tu saldo disponible. Para abonarla, registra un gasto y elige la categoría «Pago de deuda»; ese valor reducirá tu saldo y la deuda pendiente total.</p>
       <button class="primary full" id="saveMovementBtn" type="submit">Guardar movimiento</button>
     </form>
   </div>
@@ -290,6 +295,6 @@
     });
   }
 </script>
-<script src="app.js?v=1611-scroll-dialog-backup-bottom"></script>
+<script src="app.js?v=1612-debt-accounting"></script>
 </body>
 </html>

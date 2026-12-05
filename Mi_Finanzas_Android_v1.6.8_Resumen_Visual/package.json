@@ -1,8 +1,8 @@
 {
   "name": "mi-finanzas-android",
-  "version": "1.6.11",
+  "version": "1.6.12",
   "private": true,
-  "description": "Mi Finanzas 1.6.11 - proyecto Capacitor/PWA completo con modal corregido y desplazamiento móvil.",
+  "description": "Mi Finanzas 1.6.12 - deuda pendiente y abonos con saldo de efectivo separado.",
   "scripts": {
     "android:add": "npx cap add android",
     "android:sync": "node scripts/copy-capacitor-web.cjs && npx cap sync android",

@@ -1,7 +1,7 @@
 // Caché renovada para forzar la descarga del HTML, CSS y JavaScript actuales.
-const CACHE='mi-finanzas-v16-1611-scroll-dialog-backup-bottom-20261204';
+const CACHE='mi-finanzas-v16-1612-debt-accounting';
 const FILES=[
-  './','./index.html','./styles.css?v=1611-scroll-dialog-backup-bottom','./app.js?v=1611-scroll-dialog-backup-bottom',
+  './','./index.html','./styles.css?v=1611-scroll-dialog-backup-bottom','./app.js?v=1612-debt-accounting',
   './native-files.js','./excel-template-data.js','./assets/Plantilla_Mi_Finanzas_Profesional.xlsx','./xlsx-zip.js','./manifest.json',
   './assets/app-icon-192.png','./assets/app-icon-512.png','./assets/apple-touch-icon.png',
   './assets/illustrations/wallet.webp','./assets/illustrations/calendar.webp',
